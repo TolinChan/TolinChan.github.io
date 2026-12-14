@@ -1,103 +1,74 @@
 <script>
-  import renderMathInElement from 'katex/contrib/auto-render';
-
-  function slugifyHeading(value: string) {
-    return value
-      .normalize('NFKC')
-      .trim()
-      .toLocaleLowerCase('zh-CN')
-      .replace(/\s+/g, '-')
-      .replace(/[^\p{Letter}\p{Number}\-_]+/gu, '') || 'section';
+  const toc = document.querySelector<HTMLDetailsElement>('.chapter-nav details');
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.chapter-nav a')];
+  const headings = links.map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1)))!);
+  const wide = matchMedia('(min-width: 1260px)');
+  if (toc) {
+    toc.open = wide.matches;
+    wide.addEventListener('change', () => { toc.open = wide.matches; });
+    toc.addEventListener('click', (event) => {
+      if (!wide.matches && (event.target as Element).closest('a')) toc.open = false;
+    });
   }
 
-  function buildToc(article: Element) {
-    const placeholders = article.querySelectorAll<HTMLElement>('[data-auto-toc]');
-    if (!placeholders.length) return;
-    const headings = [...article.querySelectorAll<HTMLElement>('h2, h3')]
-      .filter((heading) => !heading.closest('[data-auto-toc]'));
-    if (!headings.length) {
-      placeholders.forEach((placeholder) => placeholder.remove());
-      return;
+  const article = document.querySelector<HTMLElement>('.article')!;
+  let current = -1;
+  let pending = false;
+  function update() {
+    pending = false;
+    const { top, height } = article.getBoundingClientRect();
+    const progress = Math.min(1, Math.max(0, (innerHeight * 0.45 - top) / height));
+    document.documentElement.style.setProperty('--reading-progress', String(progress));
+    let index = 0;
+    while (index + 1 < headings.length && headings[index + 1].getBoundingClientRect().top <= 118) index++;
+    if (index === current || !links.length) return;
+    links[current]?.removeAttribute('aria-current');
+    current = index;
+    const link = links[index];
+    link.setAttribute('aria-current', 'location');
+    if (wide.matches && toc?.open) {
+      const list = toc.querySelector('ol')!;
+      const rect = link.getBoundingClientRect();
+      const bounds = list.getBoundingClientRect();
+      if (rect.top < bounds.top || rect.bottom > bounds.bottom) {
+        list.scrollTop += rect.top - bounds.top - bounds.height / 3;
+      }
     }
-    const used = new Map<string, number>();
-    headings.forEach((heading) => {
-      let id = heading.id || slugifyHeading(heading.textContent || '');
-      const count = used.get(id) || 0;
-      used.set(id, count + 1);
-      if (count) id = `${id}-${count + 1}`;
-      heading.id = id;
-    });
-    placeholders.forEach((placeholder) => {
-      const title = document.createElement('strong');
-      title.textContent = '文章目录';
-      const list = document.createElement('ol');
-      headings.forEach((heading) => {
-        const item = document.createElement('li');
-        item.dataset.level = heading.tagName === 'H3' ? '3' : '2';
-        const link = document.createElement('a');
-        link.href = `#${heading.id}`;
-        link.textContent = heading.textContent || heading.id;
-        item.append(link);
-        list.append(item);
-      });
-      placeholder.replaceChildren(title, list);
-    });
   }
-
-  function enableReadingProgress(article: HTMLElement) {
-    const articleElement = article.closest<HTMLElement>('.article');
-    if (!articleElement) return;
-
-    document.body.dataset.readingProgress = 'true';
-    let frame: number | undefined;
-
-    const updateProgress = () => {
-      frame = undefined;
-      const articleTop = articleElement.getBoundingClientRect().top + window.scrollY;
-      const articleBottom = articleTop + articleElement.offsetHeight;
-      const readingPoint = window.scrollY + window.innerHeight * 0.45;
-      const progress = Math.min(
-        1,
-        Math.max(0, (readingPoint - articleTop) / Math.max(articleBottom - articleTop, 1)),
-      );
-      document.documentElement.style.setProperty('--reading-progress', String(progress));
-    };
-
-    const requestProgressUpdate = () => {
-      if (frame === undefined) frame = window.requestAnimationFrame(updateProgress);
-    };
-
-    window.addEventListener('scroll', requestProgressUpdate, { passive: true });
-    window.addEventListener('resize', requestProgressUpdate, { passive: true });
-    requestProgressUpdate();
+  function schedule() {
+    if (!pending) requestAnimationFrame(update);
+    pending = true;
   }
+  addEventListener('scroll', schedule, { passive: true });
+  addEventListener('resize', schedule);
+  new ResizeObserver(schedule).observe(article);
+  update();
 
-  function enhancePost() {
-    const article = document.querySelector<HTMLElement>('.post-content');
-    if (!article) return;
-    const pageTitle = document.querySelector<HTMLElement>('.article-header h1');
-    const firstLegacyTitle = article.querySelector<HTMLElement>('h1');
-    if (
-      pageTitle &&
-      firstLegacyTitle &&
-      pageTitle.textContent?.trim() === firstLegacyTitle.textContent?.trim()
-    ) {
-      firstLegacyTitle.remove();
-    }
-    buildToc(article);
-    renderMathInElement(article, {
-      throwOnError: false,
-      strict: false,
-      ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
-      delimiters: [
-        { left: '$$', right: '$$', display: true },
-        { left: '\\[', right: '\\]', display: true },
-        { left: '\\(', right: '\\)', display: false },
-        { left: '$', right: '$', display: false },
-      ],
+  for (const pre of article.querySelectorAll('pre')) {
+    const code = pre.querySelector('code');
+    if (!code) continue;
+    const bar = document.createElement('div');
+    bar.className = 'code-toolbar';
+    bar.textContent = (pre.dataset.language || code.lang || 'text').toUpperCase();
+    const copy = document.createElement('button');
+    copy.type = 'button';
+    copy.textContent = '复制代码';
+    copy.setAttribute('aria-live', 'polite');
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(code.textContent ?? '');
+        copy.textContent = '已复制';
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(code);
+        const selection = getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+        copy.textContent = '已选中，请手动复制';
+      }
+      setTimeout(() => { copy.textContent = '复制代码'; }, 2000);
     });
-    enableReadingProgress(article);
+    bar.append(copy);
+    pre.before(bar);
   }
-
-  enhancePost();
 </script>

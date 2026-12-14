@@ -1,20 +1,30 @@
 ---
-import type { GetStaticPaths } from 'astro';
-import { getCollection, render } from 'astro:content';
+import { render } from 'astro:content';
+import { readingSeries } from '../data/series';
 import ArticleLayout from '../layouts/ArticleLayout.astro';
+import { getPostCategories, publishedPosts } from '../utils/posts';
 
-export const getStaticPaths = (async () => {
-  const posts = await getCollection('blog', ({ data }) => !data.draft);
-  return posts.map((post) => ({
-    params: { post: post.data.route.replace(/^\/+|\/+$/g, '') },
-    props: { post },
-  }));
-}) satisfies GetStaticPaths;
+export async function getStaticPaths() {
+  const posts = await publishedPosts();
+  const series = readingSeries(posts);
+  return posts.map((post) => {
+    const group = series.find(({ entries }) => entries.includes(post));
+    const topics = new Set([...getPostCategories(post), ...post.data.tags]);
+    const related = posts.filter((other) => other !== post &&
+      !group?.entries.includes(other) &&
+      [...getPostCategories(other), ...other.data.tags].some((topic) => topics.has(topic))
+    ).slice(0, 3);
+    return {
+      params: { post: post.data.route.replace(/^\/+|\/+$/g, '') },
+      props: { post, group, related },
+    };
+  });
+}
 
-const { post } = Astro.props;
-const { Content } = await render(post);
+const { post, group, related } = Astro.props;
+const { Content, headings } = await render(post);
 ---
 
-<ArticleLayout post={post}>
+<ArticleLayout {post} {group} {related} {headings}>
   <Content />
 </ArticleLayout>

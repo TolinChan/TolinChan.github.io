@@ -23,7 +23,22 @@ npm.cmd run verify
 ## 新文章
 
 在 `src/content/blog` 新建 Markdown 文件，frontmatter 需符合
-`src/content.config.ts`。WordPress 原始备份必须保留在本仓库之外。
+`src/content.config.ts`。新文章不需要 `legacyId`，文件名不要使用迁移专用的
+`legacy-数字.md` 格式。正文从引言或二级标题开始，页面会自动显示文章标题。
+有两个及以上的二、三级标题时自动生成目录。
+
+首页展示最近发布的非草稿文章，默认使用摘要和主分类。可以在文章的
+frontmatter 里增加 `highlight`，单独设置首页文案。例如
+
+```yaml
+highlight:
+  summary: "一个永远拒绝交易的合约，可能非常安全。怎样让它也能放行正常交易？"
+  linkText: "读 SmartSpec 全文"
+  label: "ASE 2026"
+```
+
+在 `src/data/series.ts` 按阅读顺序填写文章 ID（不含扩展名的文件名），
+文章页和归档页会共用这份顺序。WordPress 原始备份必须保留在本仓库之外。
 
 ## Giscus
 

@@ -1,11 +1,10 @@
 ---
-import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { getPostDescription, getPostCategories, sortPosts, termHref } from '../utils/posts';
+import { getPostDescription, getPostCategories, publishedPosts, termHref } from '../utils/posts';
 
-const posts = sortPosts(await getCollection('blog', ({ data }) => !data.draft));
+const posts = await publishedPosts();
 const latest = posts[0];
-const isSmartSpec = latest.data.legacyId === 357;
+const { highlight } = latest.data;
 const date = new Intl.DateTimeFormat('zh-CN', {
   timeZone: 'Asia/Shanghai',
   year: 'numeric',
@@ -47,12 +46,10 @@ const categories = [...categoryCounts.entries()].sort((a, b) => b[1] - a[1]);
           </time>
         </span>
         <h2>{latest.data.title.replace('：', '：\n')}</h2>
-        <p>{isSmartSpec
-          ? '一个永远拒绝交易的合约，可能非常安全。怎样让它也能放行正常交易？'
-          : getPostDescription(latest, 68)}</p>
+        <p>{highlight?.summary ?? getPostDescription(latest, 68)}</p>
         <div class="story-footer">
-          <strong>{isSmartSpec ? '读 SmartSpec 全文' : '阅读全文'} <span aria-hidden="true">→</span></strong>
-          <span>{isSmartSpec ? 'ASE 2026' : getPostCategories(latest)[0]}</span>
+          <strong>{highlight?.linkText ?? '阅读全文'} <span aria-hidden="true">→</span></strong>
+          <span>{highlight?.label ?? getPostCategories(latest)[0]}</span>
         </div>
       </a>
     </section>

@@ -9,15 +9,15 @@ import {
 
 interface Props {
   post: BlogPost;
-  featured?: boolean;
+  hidden?: boolean;
 }
 
-const { post, featured = false } = Astro.props;
+const { post, hidden } = Astro.props;
 const description = getPostDescription(post);
 const categories = getPostCategories(post);
 ---
 
-<article class:list={['post-card', { 'post-card--featured': featured }]} data-motion-group="posts">
+<article class="post-card" hidden={hidden} data-id={post.id} data-categories={JSON.stringify(categories)} data-tags={post.data.tags.join(' ')} data-motion-group="posts">
   <div class="post-card-meta">
     <time datetime={post.data.publishedAt.toISOString()}>
       {formatDate(post.data.publishedAt)}

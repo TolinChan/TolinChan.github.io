@@ -7,9 +7,7 @@
       '[data-motion-group="posts"]',
       '[data-motion-group="friends"]',
       '.term-cloud > a',
-      '.interest-list > li',
       '.timeline-year',
-      '.gallery-item',
     ];
 
     staggeredGroups.forEach((selector) => {
@@ -20,7 +18,7 @@
       });
     });
 
-    document.querySelectorAll<HTMLElement>('[data-motion-reveal], .about-detail-grid > *').forEach((element) => {
+    document.querySelectorAll<HTMLElement>('[data-motion-reveal]').forEach((element) => {
       if (revealed.has(element)) return;
       revealed.add(element);
       element.classList.add('motion-reveal');

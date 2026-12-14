@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import type { BlogPost } from '../utils/posts';
+import PostCard from './PostCard.astro';
+
+interface Props {
+  kind: 'category' | 'tag';
+  name: string;
+  posts: BlogPost[];
+}
+
+const { kind, name, posts } = Astro.props;
+const label = kind === 'category' ? '分类' : '标签';
+---
+
+<BaseLayout title={`${label}：${name}`} description={`${label}“${name}”下的文章。`}>
+  <section class="shell section">
+    <div class="section-heading">
+      <div>
+        <a class="eyebrow" href="/文章/">文章 · {label}</a>
+        <h1>{kind === 'tag' ? '#' : ''}{name}</h1>
+      </div>
+      <a class="section-link" href="/文章/">浏览全部文章 →</a>
+    </div>
+    <div class="post-list">{posts.map((post) => <PostCard post={post} />)}</div>
+  </section>
+</BaseLayout>

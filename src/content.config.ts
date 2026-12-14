@@ -12,7 +12,12 @@ const blog = defineCollection({
     route: z.string().regex(/^\/.+\/$/),
     categories: z.array(z.string()).default([]),
     tags: z.array(z.string()).default([]),
-    legacyId: z.number().int().positive(),
+    legacyId: z.number().int().positive().optional(),
+    highlight: z.object({
+      summary: z.string(),
+      linkText: z.string(),
+      label: z.string(),
+    }).optional(),
     draft: z.boolean().default(false),
   }),
 });

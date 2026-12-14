@@ -1,4 +1,5 @@
-import type { CollectionEntry } from 'astro:content';
+import { getCollection, type CollectionEntry } from 'astro:content';
+import legacyDescriptions from '../data/legacy-descriptions.json';
 
 export type BlogPost = CollectionEntry<'blog'>;
 
@@ -11,6 +12,10 @@ const categoryAliases: Record<string, string> = {
   对称加密: '对称密码',
   未分类: '随笔',
 };
+
+export async function publishedPosts() {
+  return sortPosts(await getCollection('blog', ({ data }) => !data.draft));
+}
 
 export function sortPosts(posts: BlogPost[]) {
   return [...posts].sort(
@@ -36,15 +41,16 @@ export function getPostCategories(post: BlogPost) {
 }
 
 export function getPostDescription(post: BlogPost, maxLength = 112) {
-  let description = (post.data.description || '这篇文章暂时没有摘要。')
-    .replace(/^markDown\d+\s*/i, '')
-    .replace(/\s+/g, ' ')
-    .trim();
-
-  if (description.startsWith(post.data.title)) {
-    description = description.slice(post.data.title.length).trim();
+  const { legacyId } = post.data;
+  const summary = legacyId && (legacyDescriptions as Record<number, string>)[legacyId];
+  let description = summary || post.data.description || '这篇文章暂时没有摘要。';
+  if (legacyId && !summary) {
+    description = description.replace(/^markDown\d+\s*/i, '').replace(/\s+/g, ' ').trim();
+    if (description.startsWith(post.data.title)) {
+      description = description.slice(post.data.title.length).trim();
+    }
+    description = description.replace(/^wp\s+/i, '').trim();
   }
-  description = description.replace(/^wp\s+/i, '').trim();
 
   const characters = Array.from(description);
   if (characters.length <= maxLength) return description;
@@ -70,4 +76,18 @@ export function termSlug(value: string) {
 
 export function termHref(kind: 'category' | 'tag', value: string) {
   return `/${kind}/${encodeURIComponent(termSlug(value))}/`;
+}
+
+export async function termPages(kind: 'category' | 'tag') {
+  const terms = new Map<string, { name: string; posts: BlogPost[] }>();
+  for (const post of await publishedPosts()) {
+    const names = kind === 'category' ? getPostCategories(post) : post.data.tags;
+    for (const name of names) {
+      const slug = termSlug(name);
+      const group = terms.get(slug) ?? { name, posts: [] };
+      group.posts.push(post);
+      terms.set(slug, group);
+    }
+  }
+  return Array.from(terms, ([term, props]) => ({ params: { term }, props }));
 }

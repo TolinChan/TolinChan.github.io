@@ -5,11 +5,12 @@ publishedAt: "2026-11-03T00:00:00+08:00"
 route: "/2026/11/03/让智能合约从规格中生成/"
 categories: ["区块链安全"]
 tags: ["Smart Contract", "Program Synthesis", "Formal Methods", "Solidity", "ASE 2026"]
-legacyId: 357
+highlight:
+  summary: "一个永远拒绝交易的合约，可能非常安全。怎样让它也能放行正常交易？"
+  linkText: "读 SmartSpec 全文"
+  label: "ASE 2026"
 draft: false
 ---
-
-# 安全还不够：让智能合约从规格中生成
 
 一个永远拒绝所有交易的智能合约，可能非常“安全”。它不会重复提款、不会错误转账，也不会违反交易顺序约束——因为任何交易都无法执行。但这样的合约显然毫无用处。
 

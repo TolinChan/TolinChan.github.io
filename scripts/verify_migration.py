@@ -3,9 +3,11 @@
 
 from __future__ import annotations
 
+import html
 import json
 import re
 import sys
+import xml.etree.ElementTree as ET
 from pathlib import Path, PurePosixPath
 
 
@@ -44,6 +46,14 @@ def fail(message: str) -> None:
 def route_file(dist: Path, route: str) -> Path:
     relative = PurePosixPath(route.strip("/"))
     return dist.joinpath(*relative.parts, "index.html")
+
+
+def code_blocks(source: str) -> list[str]:
+    # Highlighting adds spans and a space on otherwise empty lines.
+    return [
+        re.sub(r"(?m)^ +$", "", html.unescape(re.sub(r"<[^>]+>", "", block))).rstrip()
+        for block in re.findall(r"<pre\b[^>]*>(.*?)</pre>", source, re.S)
+    ]
 
 
 def iter_project_files() -> list[Path]:
@@ -98,6 +108,24 @@ def verify() -> None:
     for route in routes:
         if not route_file(dist, route).is_file():
             fail(f"built legacy route is missing: {route}")
+
+    summaries = json.loads((ROOT / "src/data/legacy-descriptions.json").read_text(encoding="utf-8"))
+    feed = ET.parse(dist / "rss.xml").findall("channel/item")
+    descriptions = {item.findtext("title"): item.findtext("description") for item in feed}
+    for post in posts:
+        source = post.read_text(encoding="utf-8")
+        summary = summaries.get(post.stem.removeprefix("legacy-"))
+        title = json.loads(re.search(r"^title: (.+)$", source, re.M)[1])
+        if summary and descriptions.get(title) != summary:
+            fail(f"RSS summary changed: {post.name}")
+        route = json.loads(re.search(r"^route: (.+)$", source, re.M)[1])
+        built = route_file(dist, route).read_text(encoding="utf-8")
+        if code_blocks(source) != code_blocks(built):
+            fail(f"code changed during Markdown rendering: {post.name}")
+        if source.count("<mjx-container") != built.count("<mjx-container"):
+            fail(f"MathJax formula count changed: {post.name}")
+        if '<script type="math/tex"' in built or built.count("<h1") != 1:
+            fail(f"unrendered formula or duplicate heading: {post.name}")
 
     for path in dist.rglob("*"):
         if not path.is_file() or path.suffix.lower() not in {".html", ".xml", ".txt", ".js", ".css"}:

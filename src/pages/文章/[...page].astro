@@ -1,21 +1,25 @@
 ---
 import type { GetStaticPaths, Page } from 'astro';
-import { getCollection } from 'astro:content';
+import { readingSeries } from '../../data/series';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PostCard from '../../components/PostCard.astro';
 import type { BlogPost } from '../../utils/posts';
-import { sortPosts } from '../../utils/posts';
+import { getPostCategories, publishedPosts } from '../../utils/posts';
 
 export const getStaticPaths = (async ({ paginate }) => {
-  const posts = sortPosts(await getCollection('blog', ({ data }) => !data.draft));
-  return paginate(posts, { pageSize: 10 });
+  const posts = await publishedPosts();
+  return paginate(posts, { pageSize: 10, props: { posts } });
 }) satisfies GetStaticPaths;
 
 interface Props {
   page: Page<BlogPost>;
+  posts: BlogPost[];
 }
 
-const { page } = Astro.props;
+const { page, posts } = Astro.props;
+const series = readingSeries(posts);
+const categories = [...new Set(posts.flatMap(getPostCategories))];
+const visible = new Set(page.data.map((post) => post.id));
 ---
 
 <BaseLayout
@@ -29,11 +33,32 @@ const { page } = Astro.props;
         <div>
           <span class="eyebrow">Archive</span>
           <h1>文章</h1>
-          <p class="page-intro">按发布时间浏览全部文章，共 {page.total} 篇。</p>
+          <p class="page-intro">共 {page.total} 篇记录，按时间倒序排列。选择系列可按学习顺序阅读。</p>
         </div>
       </div>
+      <form class="archive-tools" role="search" hidden>
+        <div class="archive-query">
+          <input type="search" name="q" aria-label="搜索文章" placeholder="搜索标题、摘要、分类或标签" />
+          <select name="topic" aria-label="按主题筛选">
+            <option value="">全部主题</option>
+            {categories.map((category) => <option>{category}</option>)}
+          </select>
+        </div>
+        <div class="series-choices" role="group" aria-label="按系列阅读">
+          <button type="button" value="" aria-pressed="true">全部</button>
+          {series.map(({ name, entries }) => (
+            <button type="button" value={name} data-ids={JSON.stringify(entries.map(({ id }) => id))} aria-pressed="false">
+              {name}<span>{entries.length}</span>
+            </button>
+          ))}
+        </div>
+        <div class="filter-result" hidden>
+          <span role="status"></span>
+          <button type="reset">清除筛选</button>
+        </div>
+      </form>
       <div class="post-list">
-        {page.data.map((post) => <PostCard post={post} />)}
+        {posts.map((post) => <PostCard post={post} hidden={!visible.has(post.id)} />)}
       </div>
       <nav class="pagination" aria-label="文章分页">
         {page.url.prev ? <a href={page.url.prev}>← 上一页</a> : <span></span>}
@@ -42,3 +67,63 @@ const { page } = Astro.props;
     </div>
   </section>
 </BaseLayout>
+<script>
+  const form = document.querySelector<HTMLFormElement>('.archive-tools')!;
+  const query = form.querySelector('input')!;
+  const topic = form.querySelector('select')!;
+  const choices = [...form.querySelectorAll<HTMLButtonElement>('.series-choices button')];
+  const list = document.querySelector<HTMLElement>('.post-list')!;
+  const status = form.querySelector<HTMLElement>('.filter-result')!;
+  const pagination = document.querySelector<HTMLElement>('.pagination')!;
+  const url = new URL(location.href);
+  const normalize = (value: string) => value.normalize('NFKC').toLowerCase().trim();
+  const posts = [...list.querySelectorAll<HTMLElement>('.post-card')].map((card) => {
+    const categories: string[] = JSON.parse(card.dataset.categories!);
+    const text = normalize([card.querySelector('h2')?.textContent, card.querySelector('p')?.textContent,
+      ...categories, card.dataset.tags].join(' '));
+    return { card, categories, text, id: card.dataset.id!, initial: !card.hidden };
+  });
+
+  let series = choices.find((button) => button.value === url.searchParams.get('series')) ?? choices[0];
+  query.value = url.searchParams.get('q') ?? '';
+  topic.value = url.searchParams.get('topic') ?? '';
+  form.hidden = false;
+
+  function filter() {
+    const search = normalize(query.value);
+    const ids: string[] = JSON.parse(series.dataset.ids ?? '[]');
+    const active = Boolean(search || topic.value || ids.length);
+    choices.forEach((button) => button.setAttribute('aria-pressed', String(button === series)));
+    const ordered = ids.length ? [...posts].sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id)) : posts;
+    let count = 0;
+    for (const { card, id, text, categories, initial } of ordered) {
+      card.hidden = active ? !text.includes(search) || (!!topic.value && !categories.includes(topic.value)) ||
+        (!!ids.length && !ids.includes(id)) : !initial;
+      if (!card.hidden) count++;
+      list.append(card);
+    }
+    pagination.hidden = active;
+    status.hidden = !active;
+    status.querySelector('span')!.textContent = count ? `找到 ${count} 篇文章` : '没有匹配的文章，试试其他关键词。';
+    for (const [key, value] of Object.entries({ q: query.value.trim(), topic: topic.value, series: series.value })) {
+      if (value) url.searchParams.set(key, value);
+      else url.searchParams.delete(key);
+    }
+    history.replaceState(null, '', url);
+  }
+
+  form.addEventListener('submit', (event) => event.preventDefault());
+  form.addEventListener('input', filter);
+  form.addEventListener('reset', (event) => {
+    event.preventDefault();
+    query.value = '';
+    topic.value = '';
+    series = choices[0];
+    filter();
+  });
+  choices.forEach((button) => button.addEventListener('click', () => {
+    series = button;
+    filter();
+  }));
+  filter();
+</script>

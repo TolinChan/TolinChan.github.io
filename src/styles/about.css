@@ -1,0 +1,104 @@
+.profile {
+  max-width: 900px;
+  padding-block: clamp(2.5rem, 6vw, 5rem) 0;
+}
+
+.profile-intro {
+  padding-bottom: 3rem;
+  max-width: 42rem;
+}
+
+.profile h1 {
+  margin: 0.875rem 0;
+  font-size: clamp(1.875rem, 5vw, 3rem);
+  letter-spacing: -0.04em;
+  line-height: 1.2;
+}
+
+.profile h1 span,
+.profile a {
+  color: var(--accent-strong);
+}
+
+.profile a {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.profile a:hover {
+  text-decoration: underline;
+}
+
+.profile p {
+  margin: 0 0 1rem;
+  color: var(--muted);
+  line-height: 1.85;
+}
+
+.profile-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  align-items: center;
+}
+
+.profile section {
+  display: grid;
+  grid-template-columns: 22% minmax(0, 1fr);
+  padding-block: 2.25rem;
+  border-top: 1px solid var(--border);
+}
+
+.profile h2 {
+  font-size: var(--text-xl);
+  margin: 0;
+}
+
+.publication {
+  background: #122140;
+  color: #fffaf1;
+  border-radius: 16px;
+  padding: clamp(1.25rem, 3vw, 2rem);
+}
+
+:root[data-theme='dark'] .publication {
+  background: #192a4a;
+}
+
+.publication a,
+.publication strong {
+  color: #ffcb73;
+  font-size: var(--text-sm);
+}
+
+.publication h3 {
+  font-size: clamp(1.25rem, 2.5vw, 1.625rem);
+  letter-spacing: -0.02em;
+  line-height: 1.32;
+  margin: 0.6rem 0 1rem;
+}
+
+.publication p {
+  color: #d6e1f7;
+  font-size: 0.9375rem;
+}
+
+.profile-history span {
+  display: inline-block;
+  margin-left: 1rem;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.profile-history p {
+  margin-top: 0.4rem;
+}
+
+@media (max-width: 680px) {
+  .profile section {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    padding-block: 1.5rem;
+  }
+}

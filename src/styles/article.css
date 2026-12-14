@@ -1,0 +1,345 @@
+.article-shell {
+  max-width: 720px;
+  padding-block: clamp(2.25rem, 5vw, 4.5rem);
+}
+
+.article-header {
+  padding-bottom: 1.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.article-header h1 {
+  margin: 0.85rem 0 1.25rem;
+  font-size: clamp(1.75rem, 3.5vw, 2.25rem);
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
+
+.article-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+
+.article-terms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  margin-top: 1rem;
+}
+
+.article-terms a {
+  color: var(--muted);
+  font-size: var(--text-xs);
+  text-decoration-color: var(--border);
+}
+
+.chapter-nav {
+  margin-top: 1.5rem;
+  font-size: var(--text-sm);
+}
+
+.chapter-nav summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding-block: 0.5rem;
+}
+
+.chapter-nav summary span {
+  font-weight: 400;
+  font-size: var(--text-xs);
+  margin-left: 0.35rem;
+  color: var(--muted);
+}
+
+.chapter-nav ol {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  max-height: 50vh;
+  overflow: auto;
+}
+
+.chapter-nav a {
+  display: block;
+  padding: 0.4rem 0.75rem;
+  border-left: 2px solid var(--border);
+  text-decoration: none;
+  color: var(--muted);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.chapter-nav [data-level="3"] a {
+  padding-left: 1.5rem;
+  font-size: 0.8125rem;
+}
+
+.chapter-nav a:hover,
+.chapter-nav a[aria-current] {
+  color: var(--accent-strong);
+  border-left-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+@media (min-width: 1260px) {
+  .article:has(.chapter-nav) {
+    display: grid;
+    grid-template-columns: 720px 214px;
+    column-gap: 2.5rem;
+    align-items: start;
+  }
+
+  .chapter-nav {
+    grid-area: 1 / 2 / 3;
+    position: sticky;
+    top: 6.25rem;
+    margin-top: 0;
+  }
+
+  .chapter-nav ol {
+    max-height: calc(100dvh - 11rem);
+    scrollbar-width: thin;
+  }
+}
+
+.post-content {
+  min-width: 0;
+  padding-block: 2rem;
+  font-size: 1.0625rem;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+.post-content > :first-child {
+  margin-top: 0;
+}
+
+.post-content h2,
+.post-content h3,
+.post-content h4 {
+  margin: 2.25rem 0 0.875rem;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.post-content h2 {
+  font-size: var(--text-2xl);
+}
+
+.post-content h3 {
+  font-size: var(--text-xl);
+}
+
+.post-content p,
+.post-content ul,
+.post-content ol,
+.post-content blockquote {
+  margin: 1rem 0;
+}
+
+.post-content blockquote {
+  padding: 0.25rem 1rem;
+  border-left: 3px solid var(--blue);
+  background: var(--surface-soft);
+  color: var(--muted);
+}
+
+.post-content img {
+  display: block;
+  margin: 1.5rem auto;
+  border-radius: 4px;
+  max-width: 100%;
+}
+
+.post-content table,
+.post-content .mathjax-block,
+.post-content .md-math-container,
+.post-content mjx-container,
+.post-content .katex-display {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  border-collapse: collapse;
+}
+
+.post-content mjx-container:not([display='true']) {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.post-content mjx-container[display='true'],
+.post-content .katex-display {
+  margin: 1.5rem 0;
+  padding-block: 0.4rem;
+}
+
+.post-content mjx-container svg {
+  max-width: none;
+}
+
+.post-content th,
+.post-content td {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border);
+}
+
+.post-content figure {
+  margin: 1.5rem 0;
+}
+
+.post-content pre,
+.post-content code {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+}
+
+.post-content pre {
+  max-width: 100%;
+  overflow: auto;
+  margin: 0;
+  padding: 1rem;
+  border-radius: 8px;
+  background: var(--code-bg);
+  tab-size: 2;
+  text-wrap: nowrap;
+}
+
+.post-content code span {
+  color: var(--shiki-light);
+}
+
+:root[data-theme='dark'] .post-content code span {
+  color: var(--shiki-dark);
+}
+
+.post-content :not(pre) > code {
+  padding: 0.12rem 0.24rem;
+  background: var(--code-bg);
+  border-radius: 4px;
+}
+
+.code-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  padding: 0.25rem 0.75rem;
+  background: var(--surface-soft);
+  border-radius: 8px 8px 0 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.code-toolbar + pre {
+  border-radius: 0 0 8px 8px;
+}
+
+.code-toolbar button {
+  font: inherit;
+  cursor: pointer;
+  padding: 0.5rem;
+  border: 0;
+  color: var(--accent-strong);
+  background: transparent;
+}
+
+.legacy-title {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.series-nav,
+.related-posts {
+  padding-block: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.series-nav a,
+.related-posts a {
+  display: block;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.series-nav div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.series-nav [rel="next"] {
+  text-align: right;
+  margin-left: auto;
+}
+
+.series-nav small {
+  display: block;
+  color: var(--muted);
+}
+
+.series-name {
+  color: var(--accent-strong);
+  font-weight: 600;
+}
+
+.related-posts h2 {
+  font-size: var(--text-xl);
+  margin: 0 0 1rem;
+}
+
+.related-posts a {
+  padding-block: 0.35rem;
+}
+
+.legacy-comments,
+.giscus-section {
+  margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--border);
+}
+
+.legacy-comments h2,
+.giscus-section h2 {
+  font-family: var(--font-sans);
+  font-weight: 600;
+}
+
+.legacy-comments ol {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.legacy-comments li,
+.giscus-pending {
+  padding: 1rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.legacy-comments header {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+
+.legacy-comments strong {
+  color: var(--text);
+}
+
+.legacy-comments p,
+.giscus-pending {
+  margin-bottom: 0;
+}

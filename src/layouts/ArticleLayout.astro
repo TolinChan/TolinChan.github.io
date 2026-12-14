@@ -14,11 +14,19 @@ import legacyViews from '../data/legacy-views.json';
 
 interface Props {
   post: BlogPost;
+  headings: { depth: number; text: string; slug: string }[];
+  group?: { name: string; entries: BlogPost[] };
+  related: BlogPost[];
 }
 
-const { post } = Astro.props;
+const { post, headings, group, related } = Astro.props;
+const sections = headings.filter(({ depth }) => depth === 2 || depth === 3);
+const index = group?.entries.findIndex((item) => item.id === post.id) ?? -1;
+const previous = group?.entries[index - 1];
+const next = group?.entries[index + 1];
+const { legacyId } = post.data;
 const categories = getPostCategories(post);
-const legacyViewCount = (legacyViews as Record<string, number>)[post.data.legacyId] ?? 0;
+const legacyViewCount = legacyId ? (legacyViews as Record<string, number>)[legacyId] ?? 0 : 0;
 ---
 
 <BaseLayout
@@ -57,11 +65,40 @@ const legacyViewCount = (legacyViews as Record<string, number>)[post.data.legacy
           </div>
         )}
       </header>
+      {sections.length >= 2 && (
+        <nav class="chapter-nav" aria-label="文章目录">
+          <details>
+            <summary>文章目录 <span>{sections.length}</span></summary>
+            <ol>
+              {sections.map(({ slug, text, depth }) => (
+                <li data-level={depth}><a href={`#${encodeURIComponent(slug)}`}>{text}</a></li>
+              ))}
+            </ol>
+          </details>
+        </nav>
+      )}
       <div class="post-content">
         <slot />
       </div>
     </article>
-    <LegacyComments legacyId={post.data.legacyId} />
+    {group && (
+      <nav class="series-nav" aria-label="系列文章">
+        <a class="series-name" href={`/文章/?series=${encodeURIComponent(group.name)}`}>
+          {group.name} · 第 {index + 1} / {group.entries.length} 篇 <span aria-hidden="true">→</span>
+        </a>
+        <div>
+          {previous && <a rel="prev" href={previous.data.route}><small>← 上一篇</small>{previous.data.title}</a>}
+          {next && <a rel="next" href={next.data.route}><small>下一篇 →</small>{next.data.title}</a>}
+        </div>
+      </nav>
+    )}
+    {related.length > 0 && (
+      <aside class="related-posts" aria-label="相关文章">
+        <h2>相关文章</h2>
+        {related.map(({ data }) => <a href={data.route}>{data.title} →</a>)}
+      </aside>
+    )}
+    {legacyId && <LegacyComments {legacyId} />}
     <Giscus />
   </div>
   <PostEnhancements />

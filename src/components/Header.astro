@@ -12,7 +12,9 @@ const navigation = [
 
 const currentPath = decodeURI(Astro.url.pathname);
 const isCurrent = (href: string) =>
-  href === '/' ? currentPath === href : currentPath.startsWith(href);
+  href === '/文章/'
+    ? /^\/(文章|category|tag|\d{4})\//.test(currentPath)
+    : currentPath === href;
 ---
 
 <header class="site-header">

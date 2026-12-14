@@ -1,75 +1,75 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { profileAvatar, profileAvatarAlt } from '../data/profile';
+import { publishedPosts } from '../utils/posts';
+import '../styles/about.css';
+
+const posts = await publishedPosts();
+const smartSpec = posts.find((post) => post.id === '2026-08-04-smartspec');
+const recap = posts.find((post) => post.id === 'legacy-353');
 ---
 
-<BaseLayout
-  title="关于 To1in"
-  description="To1in 的研究方向、经历与联系方式。"
-  canonicalPath="/about-to1in/"
->
-  <section class="about-hero">
-    <div class="shell about-grid">
-      <aside class="about-portrait">
-        <img
-          src={profileAvatar}
-          alt={profileAvatarAlt}
-          width="600"
-          height="600"
-        />
-        <div>
-          <span>Based in</span>
-          <strong>Shanghai, China</strong>
-        </div>
-      </aside>
-      <article class="about-copy" data-motion-reveal>
-        <span class="eyebrow">About me</span>
-        <h1>你好，我是 To1in。</h1>
-        <p class="about-lead">
-          上海科技大学 2024 级计算机硕士生，目前在陈浩贤老师课题组学习与研究。
-        </p>
-        <p>
-          我的研究关注形式化方法如何帮助检测和修复区块链程序中的漏洞，也在持续学习程序验证、自动综合与系统方向的工作。
-        </p>
-        <p>
-          在进入研究生活之前，我参与过 CTF 竞赛，主要接触密码学方向。这里既保存技术学习的路径，也记录旅行、音乐和生活里的偶然发现。
-        </p>
-        <div class="about-actions">
-          <a class="button button--primary" href="/文章/">浏览文章 <span aria-hidden="true">→</span></a>
-          <a class="button button--quiet" href="https://github.com/TolinChan" rel="me external">GitHub</a>
-        </div>
-      </article>
-    </div>
-  </section>
+<BaseLayout title="关于 To1in" description="To1in 的研究、论文、竞赛经历与联系方式。">
+  <article class="shell profile">
+    <header class="profile-intro">
+      <span class="eyebrow">关于我</span>
+      <h1>你好，我是 To1in<span>.</span></h1>
+      <p>上海科技大学 2024 级计算机硕士生，在陈浩贤老师课题组学习和研究。以前常做 CTF 密码题，现在主要研究程序验证与智能合约安全。</p>
+      <div class="profile-links">
+        <a href="https://github.com/TolinChan" rel="me external">GitHub ↗</a>
+        <a href="#publications">论文</a>
+        <a href="/文章/">全部文章</a>
+      </div>
+    </header>
 
-  <section class="section about-details">
-    <div class="shell about-detail-grid">
-      <div>
-        <span class="eyebrow">Research interests</span>
-        <h2>现在关注的方向</h2>
-      </div>
-      <ul class="interest-list">
-        <li><span>01</span><div><strong>形式化方法</strong><p>程序验证、自动综合，以及可检查的正确性保证。</p></div></li>
-        <li><span>02</span><div><strong>区块链安全</strong><p>智能合约漏洞的检测、定位与修复。</p></div></li>
-        <li><span>03</span><div><strong>密码学与 CTF</strong><p>从竞赛题解与算法学习积累下来的长期兴趣。</p></div></li>
-      </ul>
-    </div>
-  </section>
-
-  <section class="section about-history">
-    <div class="shell about-detail-grid">
-      <div>
-        <span class="eyebrow">Background</span>
-        <h2>来时的路</h2>
-      </div>
-      <div class="history-card">
-        <p>前 X1cT34m 20 级队员、前 SU 战队队员、前天命战队队员。</p>
-        <p>博客从 WordPress 迁移而来，保留了从本科密码学学习、CTF 题解到如今研究工作的完整轨迹。</p>
-        <div class="history-links">
-          <a href="/时光轴/">从时光轴开始阅读 →</a>
-          <a href="/rss.xml">订阅 RSS →</a>
+    <section id="publications">
+      <h2>论文</h2>
+      <div class="publication">
+        <strong>ASE 2026</strong>
+        <h3>Smart Contract Synthesis via Multi-modal Specifications</h3>
+        <p>一个拒绝所有交易的合约也可能通过安全检查。SmartSpec 从功能和安全规格出发生成 Solidity 合约，利用验证器给出的反例修正交易条件，尽可能保留正常交易。</p>
+        <div class="profile-links">
+          <a href="https://doi.org/10.1145/3832783.3837430">论文 ↗</a>
+          <a href="https://doi.org/10.5281/zenodo.21333365">代码与实验数据 ↗</a>
+          {smartSpec && <a href={smartSpec.data.route}>中文解读 →</a>}
         </div>
       </div>
-    </div>
-  </section>
+    </section>
+
+    <section>
+      <h2>研究</h2>
+      <div>
+        <p>我关心怎样用形式化方法描述一个程序应该做什么，以及怎样检查它是否做到了。在智能合约中，一笔交易会改变下一笔交易的执行条件，这让许多问题只有在一连串调用后才会显现。</p>
+        <p>我也在学习如何把验证中发现的反例用于程序综合和漏洞修复。</p>
+        <a href="/文章/?series=智能合约安全">智能合约安全系列 →</a>
+      </div>
+    </section>
+
+    <section>
+      <h2>经历</h2>
+      <div class="profile-history">
+        <div><strong>上海科技大学</strong><span>2024 年入学</span><p>计算机硕士研究生，陈浩贤老师课题组。</p></div>
+        <div><strong>南京邮电大学</strong><span>2024 年毕业</span><p>本科期间参加 CTF 竞赛，主要做密码学方向的题目。曾是 X1cT34m 20 级队员，也加入过 SU 和天命战队。</p></div>
+        <a href="/文章/?series=CTF%20密码题解">CTF 题解 →</a>
+      </div>
+    </section>
+
+    <section>
+      <h2>研究之外</h2>
+      <div>
+        <p>我喜欢合唱，也喜欢到一个城市先找好吃的。2024 年加入了学校合唱团，和舍友去了成都看 MSI，还记下了无锡的小笼包和苏州的面。</p>
+        <div class="profile-links">
+          {recap && <a href={recap.data.route}>2024 年终总结 →</a>}
+          <a href="/旅游相册/">翻看相册 →</a>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>联系我</h2>
+      <div class="profile-links">
+        <a href="https://github.com/TolinChan" rel="me external">GitHub · @TolinChan ↗</a>
+        <a href="/rss.xml">订阅 RSS →</a>
+      </div>
+    </section>
+  </article>
 </BaseLayout>

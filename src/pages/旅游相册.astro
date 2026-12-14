@@ -1,40 +1,94 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import galleryData from '../data/gallery.json';
-
-interface GalleryImage {
-  src: string;
-  alt: string;
-  title: string;
-}
-
-const gallery = galleryData as GalleryImage[];
+import { albums } from '../data/albums';
+import '../styles/gallery.css';
 ---
 
-<BaseLayout title="旅游相册" description="旅行途中留下的照片。" canonicalPath="/旅游相册/">
-  <section class="section">
-    <div class="shell">
-      <div class="section-heading">
-        <div>
-          <span class="eyebrow">Travel</span>
-          <h1>旅游相册</h1>
-          <p class="page-intro">从旧站完整迁移的旅行照片。</p>
-        </div>
+<BaseLayout title="旅游相册" description="旅行途中留下的照片。">
+  <section class="section shell albums">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">Travel</span>
+        <h1>旅游相册</h1>
       </div>
-      <div class="gallery-grid">
-        {gallery.map((image, index) => (
-          <figure class="gallery-item">
-            <img
-              src={image.src}
-              alt={image.alt || `旅行照片 ${index + 1}`}
-              title={image.title || undefined}
-              loading={index < 2 ? 'eager' : 'lazy'}
-              decoding="async"
-            />
-            {(image.alt || image.title) && <figcaption>{image.title || image.alt}</figcaption>}
-          </figure>
-        ))}
-      </div>
+      <span class="album-meta">{albums.length} 段旅程 · {albums.reduce((n, a) => n + a.photos.length, 0)} 张照片</span>
     </div>
+    {albums.map(({ title, place, date, note, photos }, i) => (
+      <article class="album" data-motion-reveal>
+        <a class="album-cover" href={photos[0].src} aria-label={`打开${place}相册`}>
+          <img src={photos[0].src} alt={photos[0].alt} loading={i === 0 ? 'eager' : 'lazy'} />
+        </a>
+        <div>
+          <div class="album-meta">{date}　/　{place}</div>
+          <h2>{title}</h2>
+          <p>{note}</p>
+          <button type="button" class="open-album" aria-haspopup="dialog">浏览 {photos.length} 张照片 →</button>
+        </div>
+        <template>
+          {photos.map(({ src, alt, thumb }) => (
+            <a href={src}><img src={thumb} alt={alt} loading="lazy" /></a>
+          ))}
+        </template>
+      </article>
+    ))}
   </section>
+
+  <dialog id="viewer" aria-labelledby="viewer-place">
+    <div class="viewer-head">
+      <strong id="viewer-place"></strong>
+      <button type="button" aria-label="关闭相册" autofocus>×</button>
+    </div>
+    <div class="viewer-stage">
+      <button type="button" aria-label="上一张">←</button>
+      <img alt="" />
+      <button type="button" aria-label="下一张">→</button>
+    </div>
+    <div class="viewer-caption" aria-live="polite"></div>
+    <nav class="viewer-strip" aria-label="选择照片"></nav>
+  </dialog>
 </BaseLayout>
+
+<script>
+  const viewer = document.querySelector<HTMLDialogElement>('#viewer')!;
+  const strip = viewer.querySelector('nav')!;
+  const image = viewer.querySelector<HTMLImageElement>('.viewer-stage img')!;
+  const [close, prev, next] = viewer.querySelectorAll('button');
+  let current = 0;
+
+  function show(index: number) {
+    const photos = strip.querySelectorAll('a');
+    current = (index + photos.length) % photos.length;
+    const selected = photos[current];
+    image.src = selected.href;
+    image.alt = selected.querySelector('img')!.alt;
+    viewer.querySelector('.viewer-caption')!.textContent = `${current + 1} / ${photos.length}　${image.alt}`;
+    strip.querySelector('[aria-current]')?.removeAttribute('aria-current');
+    selected.setAttribute('aria-current', 'true');
+    strip.scrollLeft = selected.offsetLeft - (strip.clientWidth - selected.offsetWidth) / 2;
+  }
+
+  for (const album of document.querySelectorAll('.album')) {
+    function open(event: Event) {
+      event.preventDefault();
+      viewer.querySelector('#viewer-place')!.textContent = album.querySelector('.album-meta')!.textContent;
+      strip.replaceChildren(album.querySelector('template')!.content.cloneNode(true));
+      viewer.showModal();
+      show(0);
+    }
+    album.querySelector('.album-cover')!.addEventListener('click', open);
+    album.querySelector('.open-album')!.addEventListener('click', open);
+  }
+  strip.addEventListener('click', (event) => {
+    const link = (event.target as Element).closest('a');
+    if (!link) return;
+    event.preventDefault();
+    show([...strip.children].indexOf(link));
+  });
+  close.onclick = () => viewer.close();
+  prev.onclick = () => show(current - 1);
+  next.onclick = () => show(current + 1);
+  viewer.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowLeft') show(current - 1);
+    if (event.key === 'ArrowRight') show(current + 1);
+  });
+</script>

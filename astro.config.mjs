@@ -5,6 +5,7 @@ import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import rehypeRaw from 'rehype-raw';
 import rehypePrettyCode from 'rehype-pretty-code';
+import { wordpressHtml } from './src/utils/wordpress.mjs';
 
 export default defineConfig({
   site: 'https://blog.tolinchan.xyz',
@@ -14,7 +15,7 @@ export default defineConfig({
   markdown: {
     syntaxHighlight: false,
     processor: unified({
-      remarkPlugins: [remarkMath],
+      remarkPlugins: [remarkMath, wordpressHtml],
       rehypePlugins: [
         rehypeRaw,
         rehypeKatex,
