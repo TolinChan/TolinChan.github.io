@@ -30,7 +30,7 @@ const socialImage = new URL('/og.png', Astro.site);
     <meta name="viewport" content="width=device-width" />
     <meta name="generator" content={Astro.generator} />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#f8f9f6" />
+    <meta name="theme-color" content="#faf9f6" />
     <link rel="preload" href="/fonts/manrope-latin-variable.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href={profileAvatar} />
@@ -51,6 +51,12 @@ const socialImage = new URL('/og.png', Astro.site);
         const saved = localStorage.getItem('theme');
         const preferred = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         document.documentElement.dataset.theme = saved || preferred;
+        const themeColor = document.querySelector('meta[name="theme-color"]');
+        const updateColor = () => {
+          themeColor.content = document.documentElement.dataset.theme === 'dark' ? '#0c1322' : '#faf9f6';
+        };
+        updateColor();
+        document.addEventListener('themechange', updateColor);
       })();
     </script>
   </head>

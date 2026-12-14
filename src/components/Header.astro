@@ -10,7 +10,7 @@ const navigation = [
   { href: '/about-to1in/', label: '关于' },
 ];
 
-const currentPath = Astro.url.pathname;
+const currentPath = decodeURI(Astro.url.pathname);
 const isCurrent = (href: string) =>
   href === '/' ? currentPath === href : currentPath.startsWith(href);
 ---
